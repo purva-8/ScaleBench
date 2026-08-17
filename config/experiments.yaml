@@ -557,13 +557,18 @@ experiments:
   # ============================================================
 
   # QMSum - Qwen3.8-Max baseline (Summarize task)
+  # NOTE: Qwen3.8-Max rejects reasoning.enabled=false ("Reasoning is
+  # mandatory for this endpoint and cannot be disabled" - confirmed live,
+  # unlike Qwen3.8-27B and DeepSeek V4). max_tokens must cover hidden
+  # reasoning tokens *plus* the actual summary, or this silently truncates
+  # to empty output exactly like the LongExtractBench failure mode.
   - id: qmsum_baseline_qwen38max
     tags: [qmsum]
     model:
       name: openrouter:qwen/qwen3.8-max
       mode: baseline
       generation:
-        max_tokens: 256
+        max_tokens: 1024
         temperature: 1.2
         top_p: 1.0
     dataset:
@@ -623,13 +628,16 @@ experiments:
       - rougeL
 
   # CLINC OOS - Qwen3.8-Max baseline (Classify task)
+  # NOTE: max_tokens raised well above the 16 used for other models —
+  # Qwen3.8-Max cannot disable mandatory reasoning (confirmed live), so the
+  # budget must cover hidden reasoning tokens plus the actual label.
   - id: classify_clinc_baseline_qwen38max
     tags: [clinc_oos]
     model:
       name: openrouter:qwen/qwen3.8-max
       mode: baseline
       generation:
-        max_tokens: 16
+        max_tokens: 512
         temperature: 0.0
     dataset:
       name: clinc_oos
@@ -680,6 +688,9 @@ experiments:
       - exact_match
 
   # CUAD - Qwen3.8-Max baseline (Extract task)
+  # NOTE: no explicit max_tokens cap here (falls back to provider default) —
+  # same mandatory-reasoning caveat as above applies; monitor parse_rate/
+  # empty-output rate in the pilot before trusting this at full scale.
   - id: extract_cuad_baseline_qwen38max
     model:
       name: openrouter:qwen/qwen3.8-max
