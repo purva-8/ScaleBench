@@ -149,6 +149,16 @@ class OpenRouterClient(ModelClient):
 
             except (APIError, APIConnectionError) as e:
                 last_exception = e
+                err_msg = str(e).lower()
+                # Some models (confirmed live: Qwen3.8-Max) reject the
+                # reasoning-disable override entirely with a 400 — unlike
+                # DeepSeek V4 and Qwen3.8-27B, which both honor it. Retry
+                # immediately without extra_body rather than burning all
+                # max_retries on an error that will repeat identically.
+                if "reasoning" in err_msg and "mandatory" in err_msg and "extra_body" in params:
+                    logger.info(f"{self.model_name} requires mandatory reasoning; retrying without the disable override.")
+                    params.pop("extra_body", None)
+                    continue
                 if attempt < self.max_retries - 1:
                     delay = self.retry_delay * (2 ** attempt)
                     logger.info(f"API error, retrying in {delay}s (attempt {attempt + 1}/{self.max_retries}): {e}")
