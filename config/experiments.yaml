@@ -542,3 +542,187 @@ experiments:
     metrics:
       - exact_match
       - f1
+
+  # ============================================================
+  # Qwen benchmarks — QMSum / CUAD / CLINC OOS, mirroring the
+  # DeepSeek V4 Pro/Flash setup above. Three models: Qwen3.8-Max
+  # and Qwen3.8-27B via OpenRouter (real per-call billing), and
+  # Qwen3-4B self-hosted via Ollama (cost_usd always 0.0 — see
+  # the "qwen3:4b" entry in DEFAULT_MODEL_PRICING, base.py).
+  # Same num_examples/seed as the DeepSeek entries for QMSum
+  # (config-verified match) — Classify/Extract sample sizes are
+  # carried over from the DeepSeek entries for consistency across
+  # this benchmark round, not independently re-verified against
+  # whatever produced the original GPT/Anthropic/Gemini/Grok numbers.
+  # ============================================================
+
+  # QMSum - Qwen3.8-Max baseline (Summarize task)
+  - id: qmsum_baseline_qwen38max
+    tags: [qmsum]
+    model:
+      name: openrouter:qwen/qwen3.8-max
+      mode: baseline
+      generation:
+        max_tokens: 256
+        temperature: 1.2
+        top_p: 1.0
+    dataset:
+      name: qmsum
+      split: test
+      num_examples: 281
+      seed: 40
+    task:
+      name: summarization
+    metrics:
+      - rouge1
+      - rouge2
+      - rougeL
+
+  # QMSum - Qwen3.8-27B baseline (Summarize task)
+  - id: qmsum_baseline_qwen3827b
+    tags: [qmsum]
+    model:
+      name: openrouter:qwen/qwen3.8-27b
+      mode: baseline
+      generation:
+        max_tokens: 256
+        temperature: 1.2
+        top_p: 1.0
+    dataset:
+      name: qmsum
+      split: test
+      num_examples: 281
+      seed: 40
+    task:
+      name: summarization
+    metrics:
+      - rouge1
+      - rouge2
+      - rougeL
+
+  # QMSum - Qwen3-4B baseline (Summarize task, self-hosted via Ollama)
+  - id: qmsum_baseline_qwen34b
+    tags: [qmsum]
+    model:
+      name: ollama:qwen3:4b
+      mode: baseline
+      generation:
+        max_tokens: 256
+        temperature: 1.2
+        top_p: 1.0
+    dataset:
+      name: qmsum
+      split: test
+      num_examples: 281
+      seed: 40
+    task:
+      name: summarization
+    metrics:
+      - rouge1
+      - rouge2
+      - rougeL
+
+  # CLINC OOS - Qwen3.8-Max baseline (Classify task)
+  - id: classify_clinc_baseline_qwen38max
+    tags: [clinc_oos]
+    model:
+      name: openrouter:qwen/qwen3.8-max
+      mode: baseline
+      generation:
+        max_tokens: 16
+        temperature: 0.0
+    dataset:
+      name: clinc_oos
+      split: test
+      num_examples: 400
+      seed: 42
+    task:
+      name: classification
+    metrics:
+      - exact_match
+
+  # CLINC OOS - Qwen3.8-27B baseline (Classify task)
+  - id: classify_clinc_baseline_qwen3827b
+    tags: [clinc_oos]
+    model:
+      name: openrouter:qwen/qwen3.8-27b
+      mode: baseline
+      generation:
+        max_tokens: 16
+        temperature: 0.0
+    dataset:
+      name: clinc_oos
+      split: test
+      num_examples: 400
+      seed: 42
+    task:
+      name: classification
+    metrics:
+      - exact_match
+
+  # CLINC OOS - Qwen3-4B baseline (Classify task, self-hosted via Ollama)
+  - id: classify_clinc_baseline_qwen34b
+    tags: [clinc_oos]
+    model:
+      name: ollama:qwen3:4b
+      mode: baseline
+      generation:
+        max_tokens: 16
+        temperature: 0.0
+    dataset:
+      name: clinc_oos
+      split: test
+      num_examples: 400
+      seed: 42
+    task:
+      name: classification
+    metrics:
+      - exact_match
+
+  # CUAD - Qwen3.8-Max baseline (Extract task)
+  - id: extract_cuad_baseline_qwen38max
+    model:
+      name: openrouter:qwen/qwen3.8-max
+      mode: baseline
+    dataset:
+      name: cuad
+      split: test
+      num_examples: 150
+      seed: 42
+    task:
+      name: rag_qa
+    metrics:
+      - exact_match
+      - f1
+
+  # CUAD - Qwen3.8-27B baseline (Extract task)
+  - id: extract_cuad_baseline_qwen3827b
+    model:
+      name: openrouter:qwen/qwen3.8-27b
+      mode: baseline
+    dataset:
+      name: cuad
+      split: test
+      num_examples: 150
+      seed: 42
+    task:
+      name: rag_qa
+    metrics:
+      - exact_match
+      - f1
+
+  # CUAD - Qwen3-4B baseline (Extract task, self-hosted via Ollama)
+  - id: extract_cuad_baseline_qwen34b
+    model:
+      name: ollama:qwen3:4b
+      mode: baseline
+    dataset:
+      name: cuad
+      split: test
+      num_examples: 150
+      seed: 42
+    task:
+      name: rag_qa
+    metrics:
+      - exact_match
+      - f1

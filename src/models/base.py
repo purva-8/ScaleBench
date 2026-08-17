@@ -55,6 +55,16 @@ DEFAULT_MODEL_PRICING: Dict[str, PricingInfo] = {
     # available, so these are a fallback only.
     "deepseek/deepseek-v4-flash": PricingInfo(input_per_1m_tokens=0.14, output_per_1m_tokens=0.28),
     "deepseek/deepseek-v4-pro": PricingInfo(input_per_1m_tokens=0.63168, output_per_1m_tokens=1.26336),
+
+    # Qwen via OpenRouter (live from openrouter.ai/api/v1/models, Aug 2026).
+    # Fallback only — OpenRouterClient reports actual per-call cost when available.
+    "qwen/qwen3.8-max": PricingInfo(input_per_1m_tokens=2.00, output_per_1m_tokens=6.00),
+    "qwen/qwen3.8-27b": PricingInfo(input_per_1m_tokens=0.45, output_per_1m_tokens=3.20),
+
+    # Qwen3-4B, self-hosted via Ollama — zero marginal API cost by definition.
+    # Kept at 0/0 rather than omitted so cost aggregation doesn't silently
+    # fall back to None and drop this model from cost comparisons.
+    "qwen3:4b": PricingInfo(input_per_1m_tokens=0.0, output_per_1m_tokens=0.0),
 }
 
 

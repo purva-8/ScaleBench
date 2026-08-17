@@ -7,6 +7,7 @@ from models.openai_client import OpenAIClient
 from models.gemini_client import GeminiClient
 from models.deepseek_client import DeepSeekClient
 from models.openrouter_client import OpenRouterClient
+from models.ollama_client import OllamaClient
 from models.scaledown_client import ScaleDownClient
 from models.scaledown_summarize_client import ScaleDownSummarizeClient
 from models.base import ModelClient, PricingInfo, DEFAULT_MODEL_PRICING
@@ -67,6 +68,7 @@ MODEL_REGISTRY: Dict[str, type] = {
     "gemini": GeminiClient,
     "deepseek": DeepSeekClient,
     "openrouter": OpenRouterClient,
+    "ollama": OllamaClient,
 }
 
 DATASET_REGISTRY: Dict[str, type] = {
@@ -140,8 +142,10 @@ def get_model_client(config: ModelConfig) -> ModelClient:
             pricing=pricing,
         )
 
-    # Parse model name (format: "provider:model_name" or just "provider")
-    parts = config.name.split(":")
+    # Parse model name (format: "provider:model_name" or just "provider").
+    # maxsplit=1 matters: Ollama tags contain their own ":" (e.g. "qwen3:4b"),
+    # so "ollama:qwen3:4b" must split into ("ollama", "qwen3:4b"), not three parts.
+    parts = config.name.split(":", 1)
     provider = parts[0].lower()
     model_name = parts[1] if len(parts) > 1 else None
 
