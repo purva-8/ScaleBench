@@ -606,13 +606,17 @@ experiments:
       - rougeL
 
   # QMSum - Qwen3-4B baseline (Summarize task, self-hosted via Ollama)
+  # NOTE: Qwen3-4B "thinks" by default with no way to fully disable it
+  # (confirmed live via Ollama's OpenAI-compat endpoint - think=false still
+  # runs the reasoning pass, just moves it to a separate `reasoning` field).
+  # max_tokens raised to cover reasoning plus the actual summary.
   - id: qmsum_baseline_qwen34b
     tags: [qmsum]
     model:
       name: ollama:qwen3:4b
       mode: baseline
       generation:
-        max_tokens: 256
+        max_tokens: 1024
         temperature: 1.2
         top_p: 1.0
     dataset:
@@ -669,13 +673,15 @@ experiments:
       - exact_match
 
   # CLINC OOS - Qwen3-4B baseline (Classify task, self-hosted via Ollama)
+  # NOTE: same mandatory-reasoning caveat as Summarize above - max_tokens
+  # raised well above the 16 used for non-thinking models.
   - id: classify_clinc_baseline_qwen34b
     tags: [clinc_oos]
     model:
       name: ollama:qwen3:4b
       mode: baseline
       generation:
-        max_tokens: 16
+        max_tokens: 512
         temperature: 0.0
     dataset:
       name: clinc_oos
@@ -723,6 +729,8 @@ experiments:
       - f1
 
   # CUAD - Qwen3-4B baseline (Extract task, self-hosted via Ollama)
+  # NOTE: no explicit max_tokens cap (falls back to provider default) - same
+  # mandatory-reasoning caveat applies; monitor empty-output rate in pilot.
   - id: extract_cuad_baseline_qwen34b
     model:
       name: ollama:qwen3:4b

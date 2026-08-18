@@ -80,6 +80,12 @@ class OllamaClient(ModelClient):
         params = {
             "model": self.model_name,
             "messages": messages,
+            # Qwen3 models "think" by default and there's no way to skip that
+            # pass entirely (confirmed live: think=false still runs it, just
+            # separates it into a `reasoning` field instead of blocking
+            # `content`) - so max_output_tokens must budget for reasoning
+            # *plus* the real answer, same as Qwen3.8-Max on OpenRouter.
+            "extra_body": {"think": False},
         }
         if inp.temperature is not None:
             params["temperature"] = inp.temperature
