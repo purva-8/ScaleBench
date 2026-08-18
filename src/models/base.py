@@ -45,6 +45,26 @@ DEFAULT_MODEL_PRICING: Dict[str, PricingInfo] = {
     "gemini-2.5-flash": PricingInfo(input_per_1m_tokens=0.30, output_per_1m_tokens=2.50),
     "gemini-2.5-flash-lite": PricingInfo(input_per_1m_tokens=0.10, output_per_1m_tokens=0.40),
     "gemini-2.5-pro": PricingInfo(input_per_1m_tokens=1.25, output_per_1m_tokens=10.00),
+
+    # DeepSeek models (cache-miss input rate; see deepseek.ai/pricing, Aug 2026)
+    "deepseek-v4-flash": PricingInfo(input_per_1m_tokens=0.14, output_per_1m_tokens=0.28),
+    "deepseek-v4-pro": PricingInfo(input_per_1m_tokens=0.435, output_per_1m_tokens=0.87),
+
+    # DeepSeek via OpenRouter (live from openrouter.ai/api/v1/models, Aug 2026).
+    # OpenRouterClient reports actual per-call cost from the API response when
+    # available, so these are a fallback only.
+    "deepseek/deepseek-v4-flash": PricingInfo(input_per_1m_tokens=0.14, output_per_1m_tokens=0.28),
+    "deepseek/deepseek-v4-pro": PricingInfo(input_per_1m_tokens=0.63168, output_per_1m_tokens=1.26336),
+
+    # Qwen via OpenRouter (live from openrouter.ai/api/v1/models, Aug 2026).
+    # Fallback only — OpenRouterClient reports actual per-call cost when available.
+    "qwen/qwen3.8-max": PricingInfo(input_per_1m_tokens=2.00, output_per_1m_tokens=6.00),
+    "qwen/qwen3.8-27b": PricingInfo(input_per_1m_tokens=0.45, output_per_1m_tokens=3.20),
+
+    # Qwen3-4B, self-hosted via Ollama — zero marginal API cost by definition.
+    # Kept at 0/0 rather than omitted so cost aggregation doesn't silently
+    # fall back to None and drop this model from cost comparisons.
+    "qwen3:4b": PricingInfo(input_per_1m_tokens=0.0, output_per_1m_tokens=0.0),
 }
 
 

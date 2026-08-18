@@ -341,3 +341,407 @@ experiments:
       - rouge2
       - rougeL
 
+
+  # QMSum - DeepSeek V4 Flash baseline
+  - id: qmsum_baseline_deepseekv4flash
+    tags: [qmsum]
+    model:
+      name: openrouter:deepseek/deepseek-v4-flash
+      mode: baseline
+      generation:
+        max_tokens: 256
+        temperature: 1.2
+        top_p: 1.0
+    dataset:
+      name: qmsum
+      split: test
+      num_examples: 281
+      seed: 40
+    task:
+      name: summarization
+    metrics:
+      - rouge1
+      - rouge2
+      - rougeL
+
+  # QMSum - DeepSeek V4 Pro baseline
+  - id: qmsum_baseline_deepseekv4pro
+    tags: [qmsum]
+    model:
+      name: openrouter:deepseek/deepseek-v4-pro
+      mode: baseline
+      generation:
+        max_tokens: 256
+        temperature: 1.2
+        top_p: 1.0
+    dataset:
+      name: qmsum
+      split: test
+      num_examples: 281
+      seed: 40
+    task:
+      name: summarization
+    metrics:
+      - rouge1
+      - rouge2
+      - rougeL
+
+  # CLINC OOS - DeepSeek V4 Flash baseline (Classify task)
+  # NOTE: num_examples/seed here are placeholders — confirm the sample size
+  # and seed used to produce the other models' Classify numbers (not found
+  # anywhere in this repo) before treating this as comparable.
+  - id: classify_clinc_baseline_deepseekv4flash
+    tags: [clinc_oos]
+    model:
+      name: openrouter:deepseek/deepseek-v4-flash
+      mode: baseline
+      generation:
+        max_tokens: 16
+        temperature: 0.0
+    dataset:
+      name: clinc_oos
+      split: test
+      num_examples: 400
+      seed: 42
+    task:
+      name: classification
+    metrics:
+      - exact_match
+
+  # CLINC OOS - DeepSeek V4 Pro baseline (Classify task)
+  - id: classify_clinc_baseline_deepseekv4pro
+    tags: [clinc_oos]
+    model:
+      name: openrouter:deepseek/deepseek-v4-pro
+      mode: baseline
+      generation:
+        max_tokens: 16
+        temperature: 0.0
+    dataset:
+      name: clinc_oos
+      split: test
+      num_examples: 400
+      seed: 42
+    task:
+      name: classification
+    metrics:
+      - exact_match
+
+  # FinanceBench - DeepSeek V4 Flash baseline (Compress task)
+  # NOTE: uses evidence_text_full_page fallback unless FINANCEBENCH_PDF_DIR is
+  # set to a local clone of patronus-ai/financebench PDFs. Confirm this matches
+  # the context source used for the other models' Compress numbers.
+  - id: financebench_baseline_deepseekv4flash
+    model:
+      name: openrouter:deepseek/deepseek-v4-flash
+      mode: baseline
+    dataset:
+      name: financebench
+      split: train
+      num_examples: 150
+      seed: 42
+    task:
+      name: rag_qa
+    metrics:
+      - exact_match
+      - f1
+
+  # FinanceBench - DeepSeek V4 Pro baseline (Compress task)
+  - id: financebench_baseline_deepseekv4pro
+    model:
+      name: openrouter:deepseek/deepseek-v4-pro
+      mode: baseline
+    dataset:
+      name: financebench
+      split: train
+      num_examples: 150
+      seed: 42
+    task:
+      name: rag_qa
+    metrics:
+      - exact_match
+      - f1
+
+  # LongExtractBench - DeepSeek V4 Flash baseline (Extract task)
+  # num_examples: 50 = the full LongExtractBench-50 set (no sampling needed).
+  - id: extract_longextractbench_deepseekv4flash
+    tags: [longextractbench]
+    model:
+      name: openrouter:deepseek/deepseek-v4-flash
+      mode: baseline
+      generation:
+        max_tokens: 12000
+        temperature: 0.0
+    dataset:
+      name: longextractbench
+      split: test
+      num_examples: 50
+      seed: 42
+    task:
+      name: extraction
+    metrics:
+      - field_precision
+      - field_recall
+      - field_f1
+      - parse_rate
+
+  # LongExtractBench - DeepSeek V4 Pro baseline (Extract task)
+  - id: extract_longextractbench_deepseekv4pro
+    tags: [longextractbench]
+    model:
+      name: openrouter:deepseek/deepseek-v4-pro
+      mode: baseline
+      generation:
+        max_tokens: 12000
+        temperature: 0.0
+    dataset:
+      name: longextractbench
+      split: test
+      num_examples: 50
+      seed: 42
+    task:
+      name: extraction
+    metrics:
+      - field_precision
+      - field_recall
+      - field_f1
+      - parse_rate
+
+  # CUAD - DeepSeek V4 Flash baseline (Extract task, matches methodology used
+  # for the other benchmark pages' Extract number, instead of LongExtractBench
+  # — CUAD contexts are ~11K chars vs LongExtractBench's ~250K-token documents,
+  # so this is far cheaper/faster and avoids the output-truncation problem
+  # LongExtractBench hit at 12K max_tokens).
+  - id: extract_cuad_baseline_deepseekv4flash
+    model:
+      name: openrouter:deepseek/deepseek-v4-flash
+      mode: baseline
+    dataset:
+      name: cuad
+      split: test
+      num_examples: 150
+      seed: 42
+    task:
+      name: rag_qa
+    metrics:
+      - exact_match
+      - f1
+
+  # CUAD - DeepSeek V4 Pro baseline (Extract task)
+  - id: extract_cuad_baseline_deepseekv4pro
+    model:
+      name: openrouter:deepseek/deepseek-v4-pro
+      mode: baseline
+    dataset:
+      name: cuad
+      split: test
+      num_examples: 150
+      seed: 42
+    task:
+      name: rag_qa
+    metrics:
+      - exact_match
+      - f1
+
+  # ============================================================
+  # Qwen benchmarks — QMSum / CUAD / CLINC OOS, mirroring the
+  # DeepSeek V4 Pro/Flash setup above. Three models: Qwen3.8-Max
+  # and Qwen3.8-27B via OpenRouter (real per-call billing), and
+  # Qwen3-4B self-hosted via Ollama (cost_usd always 0.0 — see
+  # the "qwen3:4b" entry in DEFAULT_MODEL_PRICING, base.py).
+  # Same num_examples/seed as the DeepSeek entries for QMSum
+  # (config-verified match) — Classify/Extract sample sizes are
+  # carried over from the DeepSeek entries for consistency across
+  # this benchmark round, not independently re-verified against
+  # whatever produced the original GPT/Anthropic/Gemini/Grok numbers.
+  # ============================================================
+
+  # QMSum - Qwen3.8-Max baseline (Summarize task)
+  # NOTE: Qwen3.8-Max rejects reasoning.enabled=false ("Reasoning is
+  # mandatory for this endpoint and cannot be disabled" - confirmed live,
+  # unlike Qwen3.8-27B and DeepSeek V4). max_tokens must cover hidden
+  # reasoning tokens *plus* the actual summary, or this silently truncates
+  # to empty output exactly like the LongExtractBench failure mode.
+  - id: qmsum_baseline_qwen38max
+    tags: [qmsum]
+    model:
+      name: openrouter:qwen/qwen3.8-max
+      mode: baseline
+      generation:
+        max_tokens: 1024
+        temperature: 1.2
+        top_p: 1.0
+    dataset:
+      name: qmsum
+      split: test
+      num_examples: 281
+      seed: 40
+    task:
+      name: summarization
+    metrics:
+      - rouge1
+      - rouge2
+      - rougeL
+
+  # QMSum - Qwen3.8-27B baseline (Summarize task)
+  - id: qmsum_baseline_qwen3827b
+    tags: [qmsum]
+    model:
+      name: openrouter:qwen/qwen3.8-27b
+      mode: baseline
+      generation:
+        max_tokens: 256
+        temperature: 1.2
+        top_p: 1.0
+    dataset:
+      name: qmsum
+      split: test
+      num_examples: 281
+      seed: 40
+    task:
+      name: summarization
+    metrics:
+      - rouge1
+      - rouge2
+      - rougeL
+
+  # QMSum - Qwen3-4B baseline (Summarize task, self-hosted via Ollama)
+  # NOTE: Qwen3-4B "thinks" by default with no way to fully disable it
+  # (confirmed live via Ollama's OpenAI-compat endpoint - think=false still
+  # runs the reasoning pass, just moves it to a separate `reasoning` field).
+  # max_tokens raised to cover reasoning plus the actual summary.
+  - id: qmsum_baseline_qwen34b
+    tags: [qmsum]
+    model:
+      name: ollama:qwen3:4b
+      mode: baseline
+      generation:
+        max_tokens: 1024
+        temperature: 1.2
+        top_p: 1.0
+    dataset:
+      name: qmsum
+      split: test
+      num_examples: 281
+      seed: 40
+    task:
+      name: summarization
+    metrics:
+      - rouge1
+      - rouge2
+      - rougeL
+
+  # CLINC OOS - Qwen3.8-Max baseline (Classify task)
+  # NOTE: max_tokens raised well above the 16 used for other models —
+  # Qwen3.8-Max cannot disable mandatory reasoning (confirmed live), so the
+  # budget must cover hidden reasoning tokens plus the actual label.
+  - id: classify_clinc_baseline_qwen38max
+    tags: [clinc_oos]
+    model:
+      name: openrouter:qwen/qwen3.8-max
+      mode: baseline
+      generation:
+        max_tokens: 512
+        temperature: 0.0
+    dataset:
+      name: clinc_oos
+      split: test
+      num_examples: 400
+      seed: 42
+    task:
+      name: classification
+    metrics:
+      - exact_match
+
+  # CLINC OOS - Qwen3.8-27B baseline (Classify task)
+  - id: classify_clinc_baseline_qwen3827b
+    tags: [clinc_oos]
+    model:
+      name: openrouter:qwen/qwen3.8-27b
+      mode: baseline
+      generation:
+        max_tokens: 16
+        temperature: 0.0
+    dataset:
+      name: clinc_oos
+      split: test
+      num_examples: 400
+      seed: 42
+    task:
+      name: classification
+    metrics:
+      - exact_match
+
+  # CLINC OOS - Qwen3-4B baseline (Classify task, self-hosted via Ollama)
+  # NOTE: same mandatory-reasoning caveat as Summarize above - max_tokens
+  # raised well above the 16 used for non-thinking models.
+  - id: classify_clinc_baseline_qwen34b
+    tags: [clinc_oos]
+    model:
+      name: ollama:qwen3:4b
+      mode: baseline
+      generation:
+        max_tokens: 512
+        temperature: 0.0
+    dataset:
+      name: clinc_oos
+      split: test
+      num_examples: 400
+      seed: 42
+    task:
+      name: classification
+    metrics:
+      - exact_match
+
+  # CUAD - Qwen3.8-Max baseline (Extract task)
+  # NOTE: no explicit max_tokens cap here (falls back to provider default) —
+  # same mandatory-reasoning caveat as above applies; monitor parse_rate/
+  # empty-output rate in the pilot before trusting this at full scale.
+  - id: extract_cuad_baseline_qwen38max
+    model:
+      name: openrouter:qwen/qwen3.8-max
+      mode: baseline
+    dataset:
+      name: cuad
+      split: test
+      num_examples: 150
+      seed: 42
+    task:
+      name: rag_qa
+    metrics:
+      - exact_match
+      - f1
+
+  # CUAD - Qwen3.8-27B baseline (Extract task)
+  - id: extract_cuad_baseline_qwen3827b
+    model:
+      name: openrouter:qwen/qwen3.8-27b
+      mode: baseline
+    dataset:
+      name: cuad
+      split: test
+      num_examples: 150
+      seed: 42
+    task:
+      name: rag_qa
+    metrics:
+      - exact_match
+      - f1
+
+  # CUAD - Qwen3-4B baseline (Extract task, self-hosted via Ollama)
+  # NOTE: no explicit max_tokens cap (falls back to provider default) - same
+  # mandatory-reasoning caveat applies; monitor empty-output rate in pilot.
+  - id: extract_cuad_baseline_qwen34b
+    model:
+      name: ollama:qwen3:4b
+      mode: baseline
+    dataset:
+      name: cuad
+      split: test
+      num_examples: 150
+      seed: 42
+    task:
+      name: rag_qa
+    metrics:
+      - exact_match
+      - f1
