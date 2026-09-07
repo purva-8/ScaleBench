@@ -65,6 +65,13 @@ DEFAULT_MODEL_PRICING: Dict[str, PricingInfo] = {
     # Kept at 0/0 rather than omitted so cost aggregation doesn't silently
     # fall back to None and drop this model from cost comparisons.
     "qwen3:4b": PricingInfo(input_per_1m_tokens=0.0, output_per_1m_tokens=0.0),
+
+    # Kimi (Moonshot AI) via OpenRouter (live from openrouter.ai/api/v1/models,
+    # Sep 2026). Fallback only — OpenRouterClient reports actual per-call cost
+    # when available.
+    "moonshotai/kimi-k2": PricingInfo(input_per_1m_tokens=0.57, output_per_1m_tokens=2.30),
+    "moonshotai/kimi-k2.6": PricingInfo(input_per_1m_tokens=0.95, output_per_1m_tokens=4.00),
+    "moonshotai/kimi-k3": PricingInfo(input_per_1m_tokens=3.00, output_per_1m_tokens=15.00),
 }
 
 
