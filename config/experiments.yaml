@@ -745,3 +745,60 @@ experiments:
     metrics:
       - exact_match
       - f1
+
+  # CUAD - Kimi K2 baseline (Extract task)
+  # NOTE: reasoning is disabled by default in OpenRouterClient, matching the
+  # non-reasoning Kimi K2 model. See openrouter_client.py module docstring.
+  - id: extract_cuad_baseline_kimik2
+    model:
+      name: openrouter:moonshotai/kimi-k2
+      mode: baseline
+      generation:
+        max_tokens: 256
+    dataset:
+      name: cuad
+      split: test
+      num_examples: 150
+      seed: 42
+    task:
+      name: rag_qa
+    metrics:
+      - exact_match
+      - f1
+
+  # CUAD - Kimi K2.6 baseline (Extract task, reasoning model)
+  - id: extract_cuad_baseline_kimik26
+    model:
+      name: openrouter:moonshotai/kimi-k2.6
+      mode: baseline
+      generation:
+        max_tokens: 256
+    dataset:
+      name: cuad
+      split: test
+      num_examples: 150
+      seed: 42
+    task:
+      name: rag_qa
+    metrics:
+      - exact_match
+      - f1
+
+  # CUAD - Kimi K3 baseline (Extract task, reasoning model, most expensive
+  # per call of the three — check OpenRouter balance before running).
+  - id: extract_cuad_baseline_kimik3
+    model:
+      name: openrouter:moonshotai/kimi-k3
+      mode: baseline
+      generation:
+        max_tokens: 256
+    dataset:
+      name: cuad
+      split: test
+      num_examples: 150
+      seed: 42
+    task:
+      name: rag_qa
+    metrics:
+      - exact_match
+      - f1
